@@ -804,7 +804,7 @@
                 var shopTitle = shopObj ? shopObj.shopName : (d.assignedShopName || d.shopName || 'Local Kitchen');
                 var dDiet = classifyDishDiet(d);
 
-                return '<div class="dish-card" onclick="jumpToRestaurantFromDish('' + targetShopId + '', '' + d.id + '')">' +
+                return '<div class="dish-card" onclick="jumpToRestaurantFromDish(\'\' + targetShopId + \'\', \'\' + d.id + \'\')">' +
                     '<div class="dish-img-box">' +
                         '<img src="' + img + '" loading="lazy" alt="' + escapeDescText(d.name) + '">' +
                         '<span class="dish-diet-corner"><span class="diet-symbol ' + dDiet + '"></span></span>' +
@@ -854,7 +854,7 @@
                 var rDiet = classifyRestaurantDiet(shop);
                 var dietBadgeHtml = getRestaurantDietBadgeHtml(rDiet, false);
 
-                return '<div class="restaurant-card" onclick="highlightedDishId=null; openShopMenu('' + shop.id + '')">' +
+                return '<div class="restaurant-card" onclick="highlightedDishId=null; openShopMenu(\'\' + shop.id + \'\')">' +
                     '<div class="restaurant-img-wrap">' +
                         '<img src="' + banner + '" class="restaurant-img" loading="lazy" alt="' + escapeDescText(shop.shopName) + '">' +
                         dietBadgeHtml +
@@ -966,7 +966,7 @@
                     ? escapeDescText(d.description)
                     : 'Freshly prepared ' + (dDiet === 'nonveg' ? 'Non-Veg' : 'Veg') + ' dish from ' + escapeDescText(shop.shopName) + '.';
 
-                return '<div class="dish-card ' + (isHi ? 'highlighted-dish' : '') + '" onclick="toggleDishDescriptionPopover(event, '' + d.id + '')">' +
+                return '<div class="dish-card ' + (isHi ? 'highlighted-dish' : '') + '" onclick="toggleDishDescriptionPopover(event, \'\' + d.id + \'\')">' +
                     '<div>' +
                         '<div class="dish-img-box">' +
                             '<img src="' + img + '" loading="lazy" alt="' + escapeDescText(d.name) + '">' +
@@ -981,8 +981,8 @@
                         '<span>' + descText + '</span>' +
                     '</div>' +
                     '<div class="card-actions" onclick="event.stopPropagation()">' +
-                        '<button type="button" class="btn-dish-add" onclick="addDishToCart('' + d.id + '')">🛒 Add</button>' +
-                        '<button type="button" class="btn-dish-order" onclick="directOrderDish('' + d.id + '')">⚡ Order</button>' +
+                        '<button type="button" class="btn-dish-add" onclick="addDishToCart(\'\' + d.id + \'\')">🛒 Add</button>' +
+                        '<button type="button" class="btn-dish-order" onclick="directOrderDish(\'\' + d.id + \'\')">⚡ Order</button>' +
                     '</div>' +
                 '</div>';
             }).join('');
