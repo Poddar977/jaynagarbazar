@@ -31,7 +31,21 @@ self.addEventListener('activate', (event) => {
   );
   self.clients.claim();
 });
-
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => res)
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        return cached || new Response('Offline', {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      })
+  );
+});
 // Fetch Event (Network First, Cache Fallback)
 self.addEventListener('fetch', (event) => {
   event.respondWith(
