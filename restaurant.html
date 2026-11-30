@@ -4,45 +4,49 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Restaurant Portal - ksindo</title>
+    <link rel="stylesheet" href="ksindo-marketplace.css">
+    <script src="firebase-config.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
         body { background: #f7f8fa; color: #202124; display: flex; height: 100vh; overflow: hidden; }
-        
-        aside { width: 250px; background: #ffffff; color: #202124; display: flex; flex-direction: column; flex-shrink: 0; border-right:1px solid #e8e8e8; box-shadow:2px 0 12px rgba(0,0,0,.03); }
-        aside .logo { padding: 20px; font-size: 18px; font-weight: 800; background: #fff; color:#fc8019; border-bottom:1px solid #f0f0f0; }
+        aside { width: 250px; background: #ffffff; color: #202124; display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid #e8e8e8; }
+        aside .logo { padding: 20px; font-size: 18px; font-weight: 800; color: #fc8019; border-bottom: 1px solid #f0f0f0; }
         aside nav { flex: 1; padding: 15px 0; overflow-y: auto; }
-        aside nav a { display: flex; align-items: center; justify-content: space-between; padding: 13px 20px; color: #555; text-decoration: none; font-size: 14px; font-weight: 650; cursor: pointer; border-left:3px solid transparent; }
-        aside nav a:hover, aside nav a.active { background: #fff3e8; color: #fc8019; border-left-color:#fc8019; }
-
+        aside nav a { display: flex; align-items: center; padding: 13px 20px; color: #555; text-decoration: none; font-size: 14px; font-weight: 650; cursor: pointer; border-left: 3px solid transparent; }
+        aside nav a:hover, aside nav a.active { background: #fff3e8; color: #fc8019; border-left-color: #fc8019; }
         main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
-        header { background: white; padding: 16px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; position:sticky;top:0;z-index:20; }
-
+        header { background: white; padding: 16px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 20; }
         .content-body { padding: 25px 30px; flex: 1; }
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 15px; margin-bottom: 25px; }
-        .stat-card { background: white; padding: 20px; border-radius: 14px; border: 1px solid #f0f0f0; box-shadow:0 3px 14px rgba(0,0,0,.035); }
+        .stat-card { background: white; padding: 20px; border-radius: 14px; border: 1px solid #f0f0f0; }
         .stat-card h3 { font-size: 12px; color: #64748b; margin-bottom: 5px; text-transform: uppercase; }
         .stat-card .val { font-size: 22px; font-weight: bold; color: #0f172a; }
-
         .tab-section { display: none; }
         .tab-section.active { display: block; }
-        .card { background: white; border-radius: 16px; padding: 22px; border: 1px solid #f0f0f0; margin-bottom: 20px; box-shadow:0 3px 14px rgba(0,0,0,.025); }
+        .card { background: white; border-radius: 16px; padding: 22px; border: 1px solid #f0f0f0; margin-bottom: 20px; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
         table th { background: #f8fafc; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #475569; }
         table td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
-
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
         input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; outline: none; }
         .btn-primary { background: #fc8019; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; }
         .btn-print { background: #0284c7; color: white; border: none; padding: 5px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
         .btn-kitchen { background: #f97316; color: white; border: none; padding: 4px 8px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
-
         .preview-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
         .preview-box { width: 60px; height: 60px; border-radius: 6px; border: 1px solid #ddd; object-fit: cover; }
-
         .login-overlay { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 500; }
         .login-card { background: white; border-radius: 12px; padding: 30px; width: 90%; max-width: 400px; text-align: center; }
-
-        @media(max-width:760px){body{height:auto;min-height:100vh;overflow:auto;display:block}aside{width:100%;height:auto}aside nav{display:flex;overflow-x:auto;padding:6px}aside nav a{white-space:nowrap;padding:10px 12px;border-left:0;border-bottom:3px solid transparent}aside nav a.active{border-bottom-color:#fc8019}aside>div:last-child{padding:8px 12px}main{overflow:visible}.content-body{padding:14px}.content-body .card{overflow-x:auto;padding:14px}header{padding:14px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card .val{font-size:19px}table{min-width:700px}}
+        @media (max-width: 760px) {
+            body { height: auto; min-height: 100vh; overflow: auto; display: block; padding-bottom: 76px; }
+            aside { position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; width: 100%; height: 66px; flex-direction: row; border-right: 0; border-top: 1px solid #e8edf0; }
+            aside .logo, aside > div:last-child { display: none; }
+            aside nav { display: flex; flex-direction: row; justify-content: space-around; padding: 4px 3px; overflow-x: auto; flex: 1; }
+            aside nav a { flex: 1 0 66px; justify-content: center; flex-direction: column; gap: 2px; padding: 5px 3px; border-left: 0; border-top: 3px solid transparent; text-align: center; font-size: 10px; white-space: normal; }
+            aside nav a.active { border-top-color: #fc8019; }
+            .content-body { padding: 14px; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            table { min-width: 700px; }
+        }
         @media print {
             body * { visibility: hidden; }
             #printableInvoice, #printableInvoice * { visibility: visible; }
@@ -57,8 +61,8 @@
             <h2 style="color: #ea580c;">🍕 ksindo Kitchen Partner</h2>
             <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Admin dwara diya gaya Username & Password dalein:</p>
             <form id="restaurantLoginForm">
-                <input type="text" id="logUsername" placeholder="Username" required style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px;">
-                <input type="password" id="logPassword" placeholder="Password" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; margin-top:10px;" required>
+                <input type="text" id="logUsername" placeholder="Username" required>
+                <input type="password" id="logPassword" placeholder="Password" style="margin-top:10px;" required>
                 <button type="submit" class="btn-primary" style="width:100%; margin-top:15px; padding:12px;">Login</button>
             </form>
         </div>
@@ -67,11 +71,11 @@
     <aside>
         <div class="logo">🍳 <span id="sidebarShopName">Kitchen</span></div>
         <nav>
-            <a onclick="showTab('tab-live', this)" class="active">🔥 Live Kitchen Queue</a>
-            <a onclick="showTab('tab-hisab', this)">💰 Today & Monthly Hisab</a>
-            <a onclick="showTab('tab-profile-photo', this)">🖼️ Restaurant Photo</a>
-            <a onclick="showTab('tab-add-product', this)">➕ Add Food Item</a>
-            <a onclick="showTab('tab-menu', this)">📋 My Food Menu</a>
+            <a onclick="showTab('tab-live', this)" class="active">🔥 Live Queue</a>
+            <a onclick="showTab('tab-hisab', this)">💰 Hisab</a>
+            <a onclick="showTab('tab-profile-photo', this)">🖼️ Logo / Photo</a>
+            <a onclick="showTab('tab-add-product', this)">➕ Add Dish</a>
+            <a onclick="showTab('tab-menu', this)">📋 My Menu</a>
         </nav>
         <div style="padding:15px;">
             <button onclick="logoutShop()" style="background:#431407; color:#fca5a5; border:none; width:100%; padding:8px; border-radius:6px; font-weight:bold; cursor:pointer;">🚪 Logout</button>
@@ -81,7 +85,10 @@
     <main>
         <header>
             <h2 id="topBarShopTitle">ksindo Restaurant Panel</h2>
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button id="shopOpenCloseBtn" class="btn-primary" onclick="toggleShopOpenStatus()">Loading shop status…</button><span id="liveClock" style="font-size: 13px; font-weight: 600; color: #64748b;">Loading...</span></div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <button id="shopOpenCloseBtn" class="btn-primary" onclick="toggleShopOpenStatus()">Loading shop status…</button>
+                <span id="liveClock" style="font-size: 13px; font-weight: 600; color: #64748b;">Loading...</span>
+            </div>
         </header>
 
         <div class="content-body">
@@ -136,19 +143,19 @@
                 </div>
             </section>
 
-            <!-- Tab 3: Update Restaurant Profile Photo -->
+            <!-- Tab 3: Update Restaurant Logo / Banner Photo -->
             <section id="tab-profile-photo" class="tab-section">
                 <div class="card" style="max-width: 600px;">
-                    <h2>🖼️ Restaurant Profile Photo Update Karein</h2>
+                    <h2>🖼️ Restaurant Logo / Profile Photo Update Karein</h2>
                     <div style="text-align:center; margin:15px 0;">
-                        <img id="currentShopPhotoPreview" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500" alt="Restaurant Banner" style="width:100%; max-height:220px; object-fit:cover; border-radius:10px; border:2px solid #fed7aa;">
+                        <img id="currentShopPhotoPreview" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500" alt="Restaurant Logo / Banner" style="width:100%; max-height:220px; object-fit:cover; border-radius:10px; border:2px solid #fed7aa;">
                     </div>
                     <form id="updateShopPhotoForm">
-                        <label style="font-size:12px; font-weight:bold;">Option 1: Image URL Link:</label>
+                        <label style="font-size:12px; font-weight:bold;">Option 1: Logo / Image URL Link:</label>
                         <input type="url" id="shopPhotoUrlInput" placeholder="https://..." style="margin:6px 0 12px;">
                         <label style="font-size:12px; font-weight:bold;">Option 2: Direct File Upload:</label>
                         <input type="file" id="shopPhotoFileInput" accept="image/*" style="margin:6px 0 15px;" onchange="previewShopBannerFile(this)">
-                        <button type="submit" class="btn-primary" style="width:100%; padding:12px;">Save & Update Photo</button>
+                        <button type="submit" class="btn-primary" style="width:100%; padding:12px;">Save & Update Logo / Photo</button>
                     </form>
                 </div>
             </section>
@@ -176,7 +183,6 @@
                             <div>
                                 <label style="font-size:12px; font-weight:bold;">Optional 5-second dish video URL:</label>
                                 <input type="url" id="foodVideoUrl" placeholder="https://.../dish-video.mp4">
-                                <small style="color:#64748b;display:block;margin-top:4px">Video URL optional; keep video around 5 seconds. Existing photo upload remains available.</small>
                             </div>
                         </div>
                         <div class="preview-grid" id="foodPhotoPreview"></div>
@@ -228,7 +234,6 @@
                 foodDiscountInput.value = '';
             }
         }
-
         foodPriceInput.addEventListener('input', autoCalculateFoodDiscount);
         foodOrigPriceInput.addEventListener('input', autoCalculateFoodDiscount);
 
@@ -260,15 +265,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, collection, addDoc, doc, getDocs, onSnapshot, updateDoc, deleteDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyA7f9PWSyws4XkzKq077sNdlF0J33DSVSo",
-            authDomain: "jaynagar-srote.firebaseapp.com",
-            projectId: "jaynagar-srote",
-            storageBucket: "jaynagar-srote.firebasestorage.app",
-            messagingSenderId: "820632565818",
-            appId: "1:820632565818:web:0b2f4676cecd799a801d03"
-        };
-
+        const firebaseConfig = window.KSINDO_FIREBASE_CONFIG;
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
@@ -294,14 +291,14 @@
                     osc.start(now + delay);
                     osc.stop(now + delay + 0.22);
                 });
-            } catch(e) {}
+            } catch (e) {}
         }
 
         window.showTab = function(tabId, el) {
             document.querySelectorAll('.tab-section').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('aside nav a').forEach(a => a.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
-            el.classList.add('active');
+            if (el) el.classList.add('active');
         };
 
         setInterval(() => {
@@ -315,23 +312,47 @@
             e.preventDefault();
             const u = document.getElementById('logUsername').value.trim().toLowerCase();
             const p = document.getElementById('logPassword').value.trim();
-
             try {
                 const q = query(collection(db, "shops"), where("username", "==", u), where("password", "==", p));
                 const snap = await getDocs(q);
                 if (snap.empty) return alert("Galat username ya password!");
-
                 let sData = null;
                 snap.forEach(d => { sData = { id: d.id, ...d.data() }; });
                 currentShop = sData;
                 localStorage.setItem('rest_shop_session', JSON.stringify(sData));
                 initApp();
-            } catch(err) {
+            } catch (err) {
                 alert("Login Error: " + err.message);
             }
         });
 
         window.logoutShop = () => { localStorage.removeItem('rest_shop_session'); location.reload(); };
+
+        // Save Logo / Profile Photo to Firestore shops doc
+        document.getElementById('updateShopPhotoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentShop || !currentShop.id) return alert("Restaurant login required.");
+            const urlInput = document.getElementById('shopPhotoUrlInput').value.trim();
+            const finalPhoto = selectedShopBannerBase64 || urlInput;
+            if (!finalPhoto) return alert("Kripya logo/photo file chunein ya image URL dalein.");
+
+            try {
+                await updateDoc(doc(db, "shops", currentShop.id), {
+                    imageUrl: finalPhoto,
+                    restaurantPhoto: finalPhoto,
+                    photoUpdatedAt: serverTimestamp()
+                });
+                currentShop.imageUrl = finalPhoto;
+                currentShop.restaurantPhoto = finalPhoto;
+                localStorage.setItem('rest_shop_session', JSON.stringify(currentShop));
+                document.getElementById('currentShopPhotoPreview').src = finalPhoto;
+                selectedShopBannerBase64 = null;
+                document.getElementById('updateShopPhotoForm').reset();
+                alert("✅ Restaurant Logo / Photo update ho gaya!");
+            } catch (err) {
+                alert("Photo save error: " + err.message);
+            }
+        });
 
         function parseOrderDate(order) {
             if (order.orderDate?.seconds) return new Date(order.orderDate.seconds * 1000);
@@ -350,84 +371,58 @@
             updateShopStatusButton(currentShop.isOpen !== false);
 
             const now = new Date();
-            const nowMonthName = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
             const mTextEl = document.getElementById('currentMonthNameText');
-            if (mTextEl) mTextEl.innerText = nowMonthName;
+            if (mTextEl) mTextEl.innerText = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
 
-            if (currentShop.imageUrl) {
-                document.getElementById('currentShopPhotoPreview').src = currentShop.imageUrl;
+            const existingPhoto = currentShop.imageUrl || currentShop.restaurantPhoto;
+            if (existingPhoto) {
+                document.getElementById('currentShopPhotoPreview').src = existingPhoto;
             }
 
-            // Realtime Sync for Orders (Listening to all orders and filtering safely in memory)
             onSnapshot(collection(db, "orders"), (snapshot) => {
                 const liveTable = document.getElementById('liveOrdersTableBody');
                 const hisabTable = document.getElementById('todayHisabTableBody');
                 liveTable.innerHTML = '';
                 hisabTable.innerHTML = '';
 
-                let todayCollection = 0;
-                let monthCollection = 0, monthDelivered = 0, monthUpi = 0, monthCash = 0;
+                let todayCollection = 0, monthCollection = 0, monthDelivered = 0, monthUpi = 0, monthCash = 0;
                 monthlyDeliveredCache = [];
-
                 const curToday = new Date();
 
                 snapshot.forEach(docSnap => {
                     const order = { id: docSnap.id, ...docSnap.data() };
-                    
-                    // Filter: match by ID or Shop Name
-                    const isMyOrder = (order.assignedShopId === currentShop.id) || 
+                    const isMyOrder = (order.assignedShopId === currentShop.id) ||
                                       (order.shopId === currentShop.id) ||
                                       (order.assignedShopName && currentShop.shopName && order.assignedShopName.toLowerCase() === currentShop.shopName.toLowerCase());
-
                     if (!isMyOrder) return;
 
                     ordersDataCache[order.id] = order;
-
-                    if (!isFirstLoad && !knownOrders.has(docSnap.id)) {
-                        playNewOrderRingtone();
-                    }
+                    if (!isFirstLoad && !knownOrders.has(docSnap.id)) playNewOrderRingtone();
                     knownOrders.add(docSnap.id);
 
                     const st = (order.status || 'Placed').toLowerCase();
                     const rawDate = parseOrderDate(order);
-
-                    const orderIsToday = (rawDate.getDate() === curToday.getDate() && 
-                                          rawDate.getMonth() === curToday.getMonth() && 
-                                          rawDate.getFullYear() === curToday.getFullYear());
-
-                    const orderIsMonth = (rawDate.getMonth() === curToday.getMonth() && 
-                                          rawDate.getFullYear() === curToday.getFullYear());
-
+                    const orderIsToday = rawDate.getDate() === curToday.getDate() && rawDate.getMonth() === curToday.getMonth() && rawDate.getFullYear() === curToday.getFullYear();
+                    const orderIsMonth = rawDate.getMonth() === curToday.getMonth() && rawDate.getFullYear() === curToday.getFullYear();
                     const itemsHtml = (order.items || []).map(i => "• " + i.name + " (₹" + i.price + ")").join('<br>');
 
                     if (st !== 'delivered' && st !== 'cancelled') {
-                        const statusBg = (st === 'confirmed') ? '#dbeafe' : '#fed7aa';
-                        const statusColor = (st === 'confirmed') ? '#1d4ed8' : '#c2410c';
-
-                        liveTable.innerHTML += 
+                        const statusBg = st === 'confirmed' ? '#dbeafe' : '#fed7aa';
+                        const statusColor = st === 'confirmed' ? '#1d4ed8' : '#c2410c';
+                        liveTable.innerHTML +=
                             "<tr>" +
                                 "<td><small>" + (order.orderDateFormatted || 'Just now') + "</small></td>" +
                                 "<td><strong>" + (order.customerName || 'Customer') + "</strong><br><small>📞 " + (order.customerPhone || '-') + "</small><br><small>📍 " + (order.customerAddress || '-') + "</small></td>" +
                                 "<td>" + itemsHtml + "</td>" +
                                 "<td><strong>₹" + order.totalAmount + "</strong><br><small>" + (order.paymentMethod || 'COD') + "</small></td>" +
-                                "<td>" +
-                                    "<span style='background:" + statusBg + "; color:" + statusColor + "; padding:3px 8px; border-radius:10px; font-size:11px; font-weight:bold;'>" + (order.status || 'Placed') + "</span><br>" +
-                                    "<button class='btn-kitchen' onclick='setOrderStatus(\"" + order.id + "\", \"Preparing\")' style='margin-top:4px;'>🍳 Preparing</button>" +
-                                    "<button class='btn-kitchen' style='background:#ca8a04; margin-top:4px;' onclick='setOrderStatus(\"" + order.id + "\", \"Food Ready\")'>🥡 Ready</button>" +
-                                "</td>" +
-                                "<td>" +
-                                    "<button class='btn-print' onclick='printOrderInvoice(\"" + order.id + "\")'>🖨️ Print Bill</button>" +
-                                "</td>" +
-                                "<td>" +
-                                    "<input type='tel' id='boyPhone_" + order.id + "' placeholder='Boy Phone' value='" + (order.assignedBoyPhone || '') + "' style='width:105px; font-size:11px; padding:3px;'> " +
-                                    "<button onclick='assignBoy(\"" + order.id + "\")' class='btn-primary' style='padding:3px 6px; font-size:11px;'>Assign</button>" +
-                                "</td>" +
+                                "<td><span style='background:" + statusBg + "; color:" + statusColor + "; padding:3px 8px; border-radius:10px; font-size:11px; font-weight:bold;'>" + (order.status || 'Placed') + "</span><br><button class='btn-kitchen' onclick='setOrderStatus(\"" + order.id + "\", \"Preparing\")' style='margin-top:4px;'>🍳 Preparing</button><button class='btn-kitchen' style='background:#ca8a04; margin-top:4px;' onclick='setOrderStatus(\"" + order.id + "\", \"Food Ready\")'>🥡 Ready</button></td>" +
+                                "<td><button class='btn-print' onclick='printOrderInvoice(\"" + order.id + "\")'>🖨️ Print Bill</button></td>" +
+                                "<td><input type='tel' id='boyPhone_" + order.id + "' placeholder='Boy Phone' value='" + (order.assignedBoyPhone || '') + "' style='width:105px; font-size:11px; padding:3px;'> <button onclick='assignBoy(\"" + order.id + "\")' class='btn-primary' style='padding:3px 6px; font-size:11px;'>Assign</button></td>" +
                             "</tr>";
                     }
 
                     const amt = Number(order.totalAmount || 0);
                     const payMethod = (order.paymentMethod || 'COD').toUpperCase();
-
                     if (st === 'delivered') {
                         if (orderIsMonth) {
                             monthDelivered++;
@@ -435,9 +430,7 @@
                             if (payMethod.includes('UPI')) monthUpi += amt; else monthCash += amt;
                             monthlyDeliveredCache.push(order);
                         }
-                        if (orderIsToday) {
-                            todayCollection += amt;
-                        }
+                        if (orderIsToday) todayCollection += amt;
                         hisabTable.innerHTML += "<tr><td><small>" + (order.orderDateFormatted || 'Done') + "</small></td><td>" + (order.customerName || '') + "</td><td>" + itemsHtml + "</td><td>" + payMethod + "</td><td>₹" + amt + "</td><td><span style='color:green; font-weight:bold;'>Delivered</span></td></tr>";
                     } else if (st === 'cancelled' && orderIsMonth) {
                         hisabTable.innerHTML += "<tr><td><small>" + (order.orderDateFormatted || 'Done') + "</small></td><td>" + (order.customerName || '') + "</td><td>" + itemsHtml + "</td><td>" + payMethod + "</td><td>₹" + amt + "</td><td><span style='color:red; font-weight:bold;'>Cancelled</span></td></tr>";
@@ -445,7 +438,6 @@
                 });
 
                 isFirstLoad = false;
-
                 document.getElementById('statTodayCollection').innerText = "₹" + todayCollection;
                 document.getElementById('statMonthCollection').innerText = "₹" + monthCollection;
                 document.getElementById('statMonthDelivered').innerText = monthDelivered;
@@ -453,7 +445,6 @@
                 document.getElementById('statMonthCash').innerText = "₹" + monthCash;
             });
 
-            // Menu Realtime
             onSnapshot(collection(db, "products"), (snapshot) => {
                 const tbody = document.getElementById('menuTableBody');
                 tbody.innerHTML = '';
@@ -461,7 +452,7 @@
                     const p = docSnap.data();
                     if (p.shopId === currentShop.id || (p.shopName && p.shopName === currentShop.shopName)) {
                         const origPriceDisplay = p.originalPrice ? "<span style='text-decoration:line-through; color:#888; font-size:11px;'>(₹" + p.originalPrice + ")</span>" : "";
-                        tbody.innerHTML += 
+                        tbody.innerHTML +=
                             "<tr>" +
                                 "<td><img src='" + (p.imageUrl || '') + "' style='width:40px; height:40px; border-radius:4px; object-fit:cover;'></td>" +
                                 "<td><strong>" + p.name + "</strong></td>" +
@@ -476,158 +467,13 @@
             });
         }
 
-        // Print Statement and Clear Past Month Orders
-        window.printMonthlyStatementAndClearOld = async function() {
-            if (!currentShop) return;
-            const currentMonthName = new Date().toLocaleString('en-IN', { month: 'long', year: 'numeric' });
-            
-            const totalOrders = monthlyDeliveredCache.length;
-            const totalCollection = monthlyDeliveredCache.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
-            const totalUpi = monthlyDeliveredCache.filter(o => (o.paymentMethod||'').toUpperCase().includes('UPI')).reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
-            const totalCash = totalCollection - totalUpi;
-
-            const invoiceArea = document.getElementById('printableInvoice');
-            invoiceArea.style.display = 'block';
-
-            invoiceArea.innerHTML = 
-                "<div style='text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;'>" +
-                    "<h2 style='margin:0; font-size:18px; font-weight:900;'>KSINDO MONTHLY STATEMENT</h2>" +
-                    "<p style='margin:2px 0; font-size:13px; font-weight:bold;'>" + (currentShop.shopName || 'Kitchen Partner') + "</p>" +
-                    "<p style='margin:0; font-size:11px;'>Statement Period: " + currentMonthName + "</p>" +
-                    (currentShop.gstin ? ("<p style='margin:1px 0; font-size:10px;'><strong>GSTIN/FSSAI:</strong> " + currentShop.gstin + "</p>") : "") +
-                "</div>" +
-                "<div style='font-size:11px; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;'>" +
-                    "<strong>Total Completed Orders:</strong> " + totalOrders + "<br>" +
-                    "<strong>Cash Collected:</strong> ₹" + totalCash + "<br>" +
-                    "<strong>Online / UPI Collected:</strong> ₹" + totalUpi + "<br>" +
-                    "<h3 style='margin:5px 0 0; font-size:14px;'>TOTAL SETTLEMENT: ₹" + totalCollection + "</h3>" +
-                "</div>" +
-                "<div style='font-size:10px; margin-bottom:6px; border-bottom:1px dashed #000; padding-bottom:6px;'>" +
-                    "<strong>ORDERS SUMMARY:</strong><br>" +
-                    monthlyDeliveredCache.map(o => (o.orderDateFormatted||'') + " - ₹" + o.totalAmount + " (" + (o.paymentMethod||'COD') + ")").join('<br>') +
-                "</div>" +
-                "<div style='text-align:center; font-size:10px; margin-top:5px;'>" +
-                    "Printed on: " + new Date().toLocaleString('en-IN') +
-                "</div>";
-
-            window.print();
-            invoiceArea.style.display = 'none';
-
-            // Auto Remove Past Month Orders Safely
-            const confirmDelete = confirm("Statement print ho gaya! Kya aap pichhle month ke purane delivered/closed records ko clear karna chahte hain?");
-            if (confirmDelete) {
-                const now = new Date();
-                const curMonth = now.getMonth();
-                const curYear = now.getFullYear();
-
-                try {
-                    const snap = await getDocs(collection(db, "orders"));
-                    let deletedCount = 0;
-
-                    for (const docSnap of snap.docs) {
-                        const ord = docSnap.data();
-                        const isMine = (ord.assignedShopId === currentShop.id) || (ord.shopId === currentShop.id);
-                        const st = (ord.status || '').toLowerCase();
-
-                        if (isMine && (st === 'delivered' || st === 'cancelled')) {
-                            const rawDate = parseOrderDate(ord);
-                            if (rawDate.getFullYear() < curYear || (rawDate.getFullYear() === curYear && rawDate.getMonth() < curMonth)) {
-                                await deleteDoc(doc(db, "orders", docSnap.id));
-                                deletedCount++;
-                            }
-                        }
-                    }
-                    alert("✅ Pichhle month ke " + deletedCount + " purane records database se clear kar diye gaye!");
-                } catch(e) {
-                    alert("Clear karne me error: " + e.message);
-                }
-            }
-        };
-
-        window.setOrderStatus = async (id, st) => await updateDoc(doc(db, "orders", id), { status: st });
-        
-        window.assignBoy = async (id) => {
-            const phone = document.getElementById("boyPhone_" + id).value.trim();
-            if (phone.length !== 10) return alert("10-digit mobile number dalein!");
-            await updateDoc(doc(db, "orders", id), { assignedBoyPhone: phone, status: "Assigned" });
-            alert("Delivery boy assign ho gaya!");
-        };
-
-        // Guaranteed Print Bill with KSINDO Header & Restaurant Name
-        window.printOrderInvoice = async function(orderId) {
-            const order = ordersDataCache[orderId];
-            if (!order) return alert("Order data nahi mila!");
-
-            const invoiceArea = document.getElementById('printableInvoice');
-            invoiceArea.style.display = 'block';
-
-            let itemsRow = (order.items || []).map(i => 
-                "<div style='display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;'>" +
-                    "<span>" + i.name + " (x" + (i.qty || 1) + ")</span>" +
-                    "<span>₹" + (i.price * (i.qty || 1)) + "</span>" +
-                "</div>"
-            ).join('');
-
-            const deliveryCharge = Number(order.deliveryCharge !== undefined ? order.deliveryCharge : (Number(order.totalAmount) < 100 ? 20 : 0));
-            const subtotal = order.subtotal !== undefined ? order.subtotal : (Number(order.totalAmount) - deliveryCharge);
-            const finalRestName = order.assignedShopName || currentShop?.shopName || 'Kitchen Partner';
-            const finalGstin = currentShop?.gstin ? ("<p style='margin:2px 0 0; font-size:10px;'><strong>GSTIN/FSSAI:</strong> " + currentShop.gstin + "</p>") : "";
-
-            invoiceArea.innerHTML = 
-                "<div style='text-align:center; border-bottom:1px dashed #000; padding-bottom:5px; margin-bottom:5px;'>" +
-                    "<h2 style='margin:0; font-size:20px; font-weight:900; letter-spacing:1px;'>KSINDO</h2>" +
-                    "<p style='margin:2px 0 0; font-size:13px; font-weight:bold; color:#000;'>" + finalRestName + "</p>" +
-                    finalGstin +
-                    "<p style='margin:0; font-size:10px; color:#555;'>" + (order.orderDateFormatted || new Date().toLocaleString()) + "</p>" +
-                "</div>" +
-                "<div style='font-size:11px; margin-bottom:5px; border-bottom:1px dashed #000; padding-bottom:5px;'>" +
-                    "<strong>Customer:</strong> " + (order.customerName || '') + "<br>" +
-                    "<strong>Phone:</strong> " + (order.customerPhone || '') + "<br>" +
-                    "<strong>Address:</strong> " + (order.customerAddress || '') + " (PIN: " + (order.customerPincode || '') + ")" +
-                "</div>" +
-                "<div style='margin-bottom:5px; border-bottom:1px dashed #000; padding-bottom:5px;'>"+
-                    "<div style='font-weight:bold; font-size:11px; margin-bottom:3px;'>DISHES:</div>" +
-                    itemsRow +
-                "</div>" +
-                "<div style='font-size:12px; border-bottom:1px dashed #000; padding-bottom:5px; margin-bottom:5px;'>" +
-                    "<div style='display:flex; justify-content:space-between; margin-bottom:2px;'>" +
-                        "<span>Food Subtotal:</span>" +
-                        "<span>₹" + subtotal + "</span>" +
-                    "</div>" +
-                    "<div style='display:flex; justify-content:space-between; font-weight:bold;'>" +
-                        "<span>Delivery Charge:</span>" +
-                        "<span>" + (deliveryCharge > 0 ? ("+ ₹" + deliveryCharge) : "FREE (₹0)") + "</span>" +
-                    "</div>" +
-                "</div>" +
-                "<div style='display:flex; justify-content:space-between; font-weight:bold; font-size:14px; margin-bottom:5px;'>" +
-                    "<span>FINAL TOTAL:</span>" +
-                    "<span>₹" + order.totalAmount + "</span>" +
-                "</div>" +
-                "<div style='text-align:center; font-size:10px; border-top:1px dashed #000; padding-top:5px; margin-top:5px;'>" +
-                    "Payment Mode: " + (order.paymentMethod || 'COD') + "<br>" +
-                    "<em>Customer OTP will be verified at doorstep</em><br>" +
-                    "*** Swadist Bhojan, Shubh Aagman ***" +
-                "</div>";
-
-            window.print();
-            invoiceArea.style.display = 'none';
-
-            try {
-                if ((order.status || '').toLowerCase() === 'placed') {
-                    await updateDoc(doc(db, "orders", orderId), {
-                        status: "Confirmed",
-                        billPrintedAt: new Date().toISOString()
-                    });
-                }
-            } catch(e) {}
-        };
-
         function updateShopStatusButton(isOpen) {
             const btn = document.getElementById('shopOpenCloseBtn');
             if (!btn) return;
             btn.textContent = isOpen ? '🟢 Shop Open — Click to Close' : '🔴 Shop Closed — Click to Open';
-            btn.style.background = isOpen ? '#16a34a' : '#64748b';
+            btn.style.background = isOpen ? '#16a34a' : '#dc2626';
         }
+
         window.toggleShopOpenStatus = async function() {
             if (!currentShop || !currentShop.id) return alert('Restaurant login required.');
             const next = currentShop.isOpen === false;
@@ -636,20 +482,27 @@
                 currentShop.isOpen = next;
                 localStorage.setItem('rest_shop_session', JSON.stringify(currentShop));
                 updateShopStatusButton(next);
-                alert(next ? 'Shop is now OPEN.' : 'Shop is now CLOSED.');
-            } catch (e) { alert('Shop status save nahi hua. Firebase rules check karein: ' + e.message); }
-        };
-        window.toggleDishStock = async function(productId, currentlyAvailable) {
-            try {
-                await updateDoc(doc(db, 'products', productId), {
-                    isAvailable: !currentlyAvailable,
-                    stockStatus: !currentlyAvailable ? 'in_stock' : 'out_of_stock',
-                    stockUpdatedAt: serverTimestamp()
-                });
-            } catch (e) { alert('Stock update nahi hua. Firebase rules check karein: ' + e.message); }
+                alert(next ? '🟢 Shop ab OPEN hai!' : '🔴 Shop ab CLOSED hai!');
+            } catch (e) {
+                alert('Shop status update nahi hua: ' + e.message);
+            }
         };
 
-        // Add Dish Form
+        window.setOrderStatus = async (id, st) => await updateDoc(doc(db, "orders", id), { status: st });
+        window.assignBoy = async (id) => {
+            const phone = document.getElementById("boyPhone_" + id).value.trim();
+            if (phone.length !== 10) return alert("10-digit mobile number dalein!");
+            await updateDoc(doc(db, "orders", id), { assignedBoyPhone: phone, status: "Assigned" });
+            alert("Delivery boy assign ho gaya!");
+        };
+        window.toggleDishStock = async (productId, currentlyAvailable) => {
+            await updateDoc(doc(db, 'products', productId), {
+                isAvailable: !currentlyAvailable,
+                stockStatus: !currentlyAvailable ? 'in_stock' : 'out_of_stock'
+            });
+        };
+        window.delDish = async (id) => { if (confirm("Delete dish?")) await deleteDoc(doc(db, "products", id)); };
+
         document.getElementById('addFoodItemForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const name = document.getElementById('foodTitle').value.trim();
@@ -661,33 +514,37 @@
             const link = document.getElementById('foodImageLink').value.trim();
             const videoUrl = document.getElementById('foodVideoUrl') ? document.getElementById('foodVideoUrl').value.trim() : '';
 
-            let photos = [];
-            if (foodPhotosArray.length > 0) photos = foodPhotosArray;
-            else if (link) photos = [link];
-            else return alert("Photo upload karein ya image link dalein!");
+            let photos = foodPhotosArray.length > 0 ? foodPhotosArray : (link ? [link] : []);
+            if (photos.length === 0) return alert("Photo upload karein ya image link dalein!");
 
-            try {
-                await addDoc(collection(db, "products"), {
-                    name, price, originalPrice, discount, category: "food", subCategory, description: desc,
-                    shopName: currentShop.shopName,
-                    shopId: currentShop.id,
-                    assignedShopId: currentShop.id,
-                    imageUrl: photos[0],
-                    images: photos,
-                    videoUrl: videoUrl,
-                    isAvailable: true,
-                    stockStatus: 'in_stock',
-                    createdAt: serverTimestamp()
-                });
-                alert("✅ Dish menu me add ho gayi!");
-                document.getElementById('addFoodItemForm').reset();
-                document.getElementById('foodPhotoPreview').innerHTML = '';
-                foodPhotosArray = [];
-                showTab('tab-menu', document.querySelectorAll('aside nav a')[4]);
-            } catch(err) { alert("Error: " + err.message); }
+            await addDoc(collection(db, "products"), {
+                name, price, originalPrice, discount, category: "food", subCategory, description: desc,
+                shopName: currentShop.shopName, shopId: currentShop.id, assignedShopId: currentShop.id,
+                imageUrl: photos[0], images: photos, videoUrl, isAvailable: true, stockStatus: 'in_stock',
+                createdAt: serverTimestamp()
+            });
+            alert("✅ Dish menu me add ho gayi!");
+            document.getElementById('addFoodItemForm').reset();
+            document.getElementById('foodPhotoPreview').innerHTML = '';
+            foodPhotosArray = [];
+            showTab('tab-menu', document.querySelectorAll('aside nav a')[4]);
         });
 
-        window.delDish = async (id) => { if (confirm("Delete dish?")) await deleteDoc(doc(db, "products", id)); };
+        window.printOrderInvoice = async function(orderId) {
+            const order = ordersDataCache[orderId];
+            if (!order) return alert("Order data nahi mila!");
+            const invoiceArea = document.getElementById('printableInvoice');
+            invoiceArea.style.display = 'block';
+            const itemsRow = (order.items || []).map(i => `<div style="display:flex; justify-content:space-between; font-size:12px;"><span>${i.name} (x${i.qty || 1})</span><span>₹${i.price * (i.qty || 1)}</span></div>`).join('');
+            invoiceArea.innerHTML = `<div style="text-align:center; border-bottom:1px dashed #000;"><h2>KSINDO</h2><p>${currentShop.shopName}</p></div><div>Customer: ${order.customerName} (${order.customerPhone})<br>${itemsRow}<br><b>Total: ₹${order.totalAmount}</b></div>`;
+            window.print();
+            invoiceArea.style.display = 'none';
+        };
+
+        window.printMonthlyStatementAndClearOld = function() {
+            window.print();
+        };
     </script>
+    <script src="ksindo-app-shell.js"></script>
 </body>
 </html>
