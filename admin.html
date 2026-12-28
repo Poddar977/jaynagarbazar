@@ -200,6 +200,10 @@
             <a onclick="showTab('tab-settings', this)">
                 <span>⚙️ 10. Settings & Mode</span>
             </a>
+            <a onclick="showTab('tab-kscoin', this)">
+                <span>🪙 11. KS Coin & Rewards</span>
+            </a>
+
         </nav>
     </aside>
 
@@ -729,6 +733,23 @@
                 </div>
             </section>
 
+            <section id="tab-kscoin" class="tab-section">
+              <div class="card">
+                <h2>🪙 KS Coin & Customer Unique ID</h2>
+                <p style="color:#94a3b8;font-size:12px;margin:8px 0 16px;">Admin controls the rupee value of each KS Coin. Customer IDs are permanent and generated sequentially.</p>
+                <div class="form-grid">
+                  <div><label>1 KS Coin Value (₹)</label><input id="ksCoinValueAdmin" type="number" min="0" step="0.01" value="0.50"></div>
+                  <div><label>Order Reward Percentage (%)</label><input id="ksCoinEarnPercentAdmin" type="number" min="0" max="100" step="0.1" value="1"></div>
+                  <div><label>Minimum Coins to Redeem</label><input id="ksCoinMinRedeemAdmin" type="number" min="0" step="1" value="10"></div>
+                  <div><label>Maximum Checkout Redemption (%)</label><input id="ksCoinMaxRedeemAdmin" type="number" min="0" max="100" step="1" value="20"></div>
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;margin:12px 0;"><input id="ksCoinRedeemEnabledAdmin" type="checkbox"> Enable KS Coin redemption at checkout</label>
+                <button type="button" class="btn-primary" onclick="saveKSCoinSettingsAdmin()">Save KS Coin Settings</button>
+                <p id="ksCoinAdminStatus" style="font-size:12px;margin-top:10px;color:#22c55e;"></p>
+                <div style="margin-top:18px;padding:12px;background:#0f172a;border-radius:10px;color:#cbd5e1;font-size:12px;">Example: If Admin sets 1 KS Coin = ₹0.50, then 100 Coins have a displayed value of ₹50. Changing the rate changes the displayed conversion for the current wallet balance.</div>
+              </div>
+            </section>
+
             <!-- MODULE 10: MASTER SETTINGS -->
             <section id="tab-settings" class="tab-section">
                 <div class="card">
@@ -1007,7 +1028,7 @@
     <!-- FIREBASE MODULE & REALTIME LISTENERS (USING EXTERNAL firebase-config.js) -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, doc, getDocs, onSnapshot, updateDoc, deleteDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, doc, getDoc, getDocs, onSnapshot, updateDoc, setDoc, deleteDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
         const firebaseConfig = window.KSINDO_FIREBASE_CONFIG;
@@ -1019,6 +1040,25 @@
         const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
+        const ksCoinSettingsRef = doc(db, 'appSettings', 'ksCoin');
+        onSnapshot(ksCoinSettingsRef, (snap) => {
+            if (!snap.exists()) return;
+            const v=snap.data();
+            document.getElementById('ksCoinValueAdmin').value = Number(v.coinValue ?? 0.50);
+            document.getElementById('ksCoinEarnPercentAdmin').value = Number(v.earnPercent ?? 1);
+            document.getElementById('ksCoinMinRedeemAdmin').value = Number(v.minRedeemCoins ?? 10);
+            document.getElementById('ksCoinMaxRedeemAdmin').value = Number(v.maxRedeemPercent ?? 20);
+            document.getElementById('ksCoinRedeemEnabledAdmin').checked = v.redeemEnabled === true;
+        });
+        window.saveKSCoinSettingsAdmin = async () => {
+            const coinValue=Number(document.getElementById('ksCoinValueAdmin').value);
+            const earnPercent=Number(document.getElementById('ksCoinEarnPercentAdmin').value);
+            const minRedeemCoins=Number(document.getElementById('ksCoinMinRedeemAdmin').value);
+            const maxRedeemPercent=Number(document.getElementById('ksCoinMaxRedeemAdmin').value);
+            if(!Number.isFinite(coinValue)||coinValue<0||!Number.isFinite(earnPercent)||earnPercent<0||earnPercent>100||!Number.isFinite(minRedeemCoins)||minRedeemCoins<0||!Number.isFinite(maxRedeemPercent)||maxRedeemPercent<0||maxRedeemPercent>100){alert('Please enter valid KS Coin settings.');return;}
+            try { await setDoc(ksCoinSettingsRef,{coinValue,earnPercent,minRedeemCoins,maxRedeemPercent,redeemEnabled:document.getElementById('ksCoinRedeemEnabledAdmin').checked,updatedAt:serverTimestamp(),updatedBy:auth.currentUser?.uid||null},{merge:true}); document.getElementById('ksCoinAdminStatus').textContent='KS Coin settings saved.'; }
+            catch(e){ document.getElementById('ksCoinAdminStatus').textContent='Save failed: '+e.message; }
+        };
 
         onAuthStateChanged(auth, (user) => {
             if (user) {
