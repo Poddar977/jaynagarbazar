@@ -530,13 +530,22 @@
             showTab('tab-menu', document.querySelectorAll('aside nav a')[4]);
         });
 
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         window.printOrderInvoice = async function(orderId) {
             const order = ordersDataCache[orderId];
             if (!order) return alert("Order data nahi mila!");
             const invoiceArea = document.getElementById('printableInvoice');
             invoiceArea.style.display = 'block';
-            const itemsRow = (order.items || []).map(i => `<div style="display:flex; justify-content:space-between; font-size:12px;"><span>${i.name} (x${i.qty || 1})</span><span>₹${i.price * (i.qty || 1)}</span></div>`).join('');
-            invoiceArea.innerHTML = `<div style="text-align:center; border-bottom:1px dashed #000;"><h2>KSINDO</h2><p>${currentShop.shopName}</p></div><div>Customer: ${order.customerName} (${order.customerPhone})<br>${itemsRow}<br><b>Total: ₹${order.totalAmount}</b></div>`;
+            const itemsRow = (order.items || []).map(i => `<div style="display:flex; justify-content:space-between; font-size:12px;"><span>${escapeHtml(i.name)} (x${i.qty || 1})</span><span>₹${i.price * (i.qty || 1)}</span></div>`).join('');
+            invoiceArea.innerHTML = `<div style="text-align:center; border-bottom:1px dashed #000;"><h2>KSINDO</h2><p>${escapeHtml(currentShop.shopName)}</p></div><div>Customer: ${escapeHtml(order.customerName)} (${escapeHtml(order.customerPhone)})<br>${itemsRow}<br><b>Total: ₹${order.totalAmount}</b></div>`;
             window.print();
             invoiceArea.style.display = 'none';
         };
