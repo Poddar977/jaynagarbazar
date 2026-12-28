@@ -572,7 +572,7 @@ footer,.ksindo-footer-inner{max-width:100%}
             <div class="user-menu-dropdown" id="userMenuDropdown">
                 <div style="background:#0f172a; color:white; padding:12px; text-align:center;">
                     <h4 id="userMenuName">Welcome, Guest</h4>
-                    <small id="userMenuPhone" style="color:#38bdf8;"></small>
+                    <small id="userMenuPhone" style="color:#38bdf8;"></small><div id="ksCoinWalletSummary" style="font-size:12px;color:#fde68a;margin-top:6px;display:none;"></div>
                 </div>
                 
                 <ul class="user-menu-list">
@@ -615,6 +615,7 @@ footer,.ksindo-footer-inner{max-width:100%}
       </div>
       <button type="button" id="ksindoDetectLocation">Use GPS Location</button>
       <button type="button" id="ksindoManualLocation" style="margin-left:4px">Change Pincode</button>
+      <button type="button" id="ksindoClearLocation" style="margin-left:4px">Clear Location</button>
     </div>
 
     <!-- Mode Switcher -->
@@ -924,24 +925,52 @@ footer,.ksindo-footer-inner{max-width:100%}
         document.querySelectorAll('.ksindo-year').forEach(function(n){ n.textContent = new Date().getFullYear(); });
     </script>
 
-    <!-- LOCATION CONTROLLER SCRIPT -->
+    <!-- LOCATION CONTROLLER SCRIPT: persist delivery area only; never persist precise GPS coordinates -->
     <script id="ksindo-location-engine">
     (function(){
         const label = document.getElementById('ksindoLocationLabel');
         const detect = document.getElementById('ksindoDetectLocation');
         const manual = document.getElementById('ksindoManualLocation');
+        const clear = document.getElementById('ksindoClearLocation');
         if(!label || !detect || !manual) return;
 
-        function showSaved(){
+        function readSaved(){
             try {
-                const v = JSON.parse(localStorage.getItem('ksindo_delivery_location') || 'null');
-                if (v && v.label) label.textContent = v.label;
-            } catch(e) {}
+                const raw = JSON.parse(localStorage.getItem('ksindo_delivery_location') || 'null');
+                if (!raw || typeof raw !== 'object') {
+                    const legacyPin = localStorage.getItem('ksindo_user_pin') || '';
+                    return /^\d{6}$/.test(legacyPin) ? {type:'pincode',pincode:legacyPin,label:'PIN: '+legacyPin} : null;
+                }
+                // Allowlist fields so legacy latitude/longitude values are removed on next read.
+                const clean = {
+                    type: raw.type === 'gps' ? 'gps' : 'pincode',
+                    pincode: /^\d{6}$/.test(String(raw.pincode || '')) ? String(raw.pincode) : '',
+                    address: String(raw.address || '').slice(0,120),
+                    label: String(raw.label || '').slice(0,160)
+                };
+                if (!clean.pincode && !clean.label) return null;
+                localStorage.setItem('ksindo_delivery_location', JSON.stringify(clean));
+                if (clean.pincode) localStorage.setItem('ksindo_user_pin', clean.pincode);
+                return clean;
+            } catch(e) { return null; }
+        }
+
+        function showSaved(){
+            const v = readSaved();
+            if (v && v.label) label.textContent = v.label;
         }
 
         function saveLocation(value){
-            localStorage.setItem('ksindo_delivery_location', JSON.stringify(value));
-            label.textContent = value.label;
+            const clean = {
+                type: value.type === 'gps' ? 'gps' : 'pincode',
+                pincode: /^\d{6}$/.test(String(value.pincode || '')) ? String(value.pincode) : '',
+                address: String(value.address || '').slice(0,120),
+                label: String(value.label || '').slice(0,160)
+            };
+            if (!clean.pincode) { alert('Is location ka valid 6-digit PIN code nahi mila. Kripya manually enter karein.'); return; }
+            localStorage.setItem('ksindo_delivery_location', JSON.stringify(clean));
+            localStorage.setItem('ksindo_user_pin', clean.pincode);
+            label.textContent = clean.label || clean.pincode;
             if (typeof renderFilteredProducts === 'function') renderFilteredProducts();
         }
 
@@ -957,41 +986,55 @@ footer,.ksindo-footer-inner{max-width:100%}
         detect.addEventListener('click', function(){
             if(!navigator.geolocation){
                 alert('Location is not supported in this browser. Enter your PIN code instead.');
-                manualEntry();
-                return;
+                manualEntry(); return;
             }
             detect.disabled = true;
             detect.textContent = 'Locating…';
             navigator.geolocation.getCurrentPosition(async function(pos){
-                const lat = pos.coords.latitude, lon = pos.coords.longitude;
+                // Coordinates exist only in this callback's memory and are used for reverse geocoding.
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
                 let place = 'Location detected';
+                let postcode = '';
                 try {
                     const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon));
                     if(r.ok){
                         const d = await r.json();
                         const a = d.address || {};
-                        const postcode = (a.postcode || '').replace(/\s/g, '');
+                        postcode = String(a.postcode || '').replace(/\s/g, '').replace(/\D/g, '').slice(0,6);
                         place = [a.suburb || a.neighbourhood || a.village || a.town || a.city, a.state_district || a.state].filter(Boolean).join(', ') || place;
-                        if(postcode) saveLocation({ type:'gps', latitude:lat, longitude:lon, pincode:postcode, label:place + ' (' + postcode + ')' });
                     }
                 } catch(e){}
-                if(!(JSON.parse(localStorage.getItem('ksindo_delivery_location') || '{}').pincode)) {
-                    saveLocation({ type:'gps', latitude:lat, longitude:lon, label:place });
-                }
-                detect.disabled = false;
-                detect.textContent = 'Refresh GPS';
-            }, function(err){
+                if(/^\d{6}$/.test(postcode)) saveLocation({ type:'gps', pincode:postcode, label:place + ' (' + postcode + ')' });
+                else { alert('GPS se PIN code nahi mila. Kripya manually PIN code enter karein.'); manualEntry(); }
                 detect.disabled = false;
                 detect.textContent = 'Use GPS Location';
-                alert('Could not get GPS permission. Entering PIN code manually.');
+            }, function(){
+                detect.disabled = false;
+                detect.textContent = 'Use GPS Location';
+                alert('Could not get GPS permission. Enter PIN code manually.');
                 manualEntry();
-            }, { enableHighAccuracy:true, timeout:12000, maximumAge:60000 });
+            }, { enableHighAccuracy:false, timeout:12000, maximumAge:60000 });
         });
 
         manual.addEventListener('click', manualEntry);
+        if (clear) clear.addEventListener('click', function(){
+            localStorage.removeItem('ksindo_delivery_location');
+            localStorage.removeItem('ksindo_user_pin');
+            label.textContent = 'Select Delivery Location';
+            if (typeof renderFilteredProducts === 'function') renderFilteredProducts();
+        });
         showSaved();
     })();
     </script>
+
+    <!-- KS COIN WALLET SUMMARY -->
+    <div id="ksCoinWalletPanel" style="display:none;position:fixed;right:14px;bottom:86px;z-index:999;background:#111827;color:#fff;border:1px solid #f59e0b;border-radius:14px;padding:12px 15px;box-shadow:0 8px 24px #0003;min-width:190px;">
+      <div style="font-weight:800;color:#fbbf24;">🪙 KS Coin Wallet</div>
+      <div style="font-size:20px;font-weight:900;margin:5px 0;"><span id="ksCoinBalance">0</span> Coins</div>
+      <div id="ksCoinValueText" style="font-size:11px;color:#cbd5e1;">Value set by KSINDO Admin</div>
+      <div id="ksCustomerUniqueId" style="font-size:11px;color:#93c5fd;margin-top:5px;"></div>
+    </div>
 
     <!-- CORE ENGINE WITH SMART PHONETIC SEARCH, DYNAMIC CATEGORIES & SEARCH-MODE UI -->
     <script>
@@ -1005,6 +1048,36 @@ footer,.ksindo-footer-inner{max-width:100%}
         } catch(e){}
         var auth = firebase.auth();
         var currentUserProfile = JSON.parse(localStorage.getItem('ksindo_user_profile')) || null;
+        var activeKSCoinSettings = { coinValue: 0.50, earnPercent: 1, redeemEnabled: false };
+        var ksCoinSettingsUnsub = null;
+        function listenKSCoinSettings(){
+            try { if (ksCoinSettingsUnsub) ksCoinSettingsUnsub(); ksCoinSettingsUnsub = db.collection('appSettings').doc('ksCoin').onSnapshot(function(snap){ if(snap.exists) activeKSCoinSettings = Object.assign(activeKSCoinSettings, snap.data()); updateKSCoinUI(); }); } catch(e){ console.warn('KS Coin settings unavailable',e); }
+        }
+        async function ensureKSUniqueUserId(userData){
+            if(!userData || !userData.phone) return userData;
+            var userRef=db.collection('users').doc(String(userData.phone));
+            var snap=await userRef.get(); var saved=snap.exists?snap.data():{};
+            if(saved.uniqueId) return Object.assign({},userData,saved);
+            var counterRef=db.collection('ksindo_counters').doc('customerUniqueId'); var newId='';
+            await db.runTransaction(async function(tx){
+                var counterSnap=await tx.get(counterRef); var next=(counterSnap.exists?Number(counterSnap.data().lastNumber||0):0)+1;
+                newId='KSU'+String(next).padStart(7,'0');
+                tx.set(counterRef,{lastNumber:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+                tx.set(userRef,{uniqueId:newId,ksCoins:Number(saved.ksCoins||saved.walletBalance||0),walletBalance:Number(saved.walletBalance||saved.ksCoins||0),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+            });
+            return Object.assign({},userData,{uniqueId:newId,ksCoins:Number(saved.ksCoins||saved.walletBalance||0),walletBalance:Number(saved.walletBalance||saved.ksCoins||0)});
+        }
+        function updateKSCoinUI(){
+            var panel=document.getElementById('ksCoinWalletPanel'), summary=document.getElementById('ksCoinWalletSummary');
+            if(!currentUserProfile || !currentUserProfile.phone){ if(panel)panel.style.display='none'; if(summary)summary.style.display='none'; return; }
+            var coins=Number(currentUserProfile.ksCoins||currentUserProfile.walletBalance||0), value=Number(activeKSCoinSettings.coinValue||0);
+            if(panel) panel.style.display='block';
+            if(summary){summary.style.display='block';summary.textContent='🪙 '+coins+' KS Coins · ID '+(currentUserProfile.uniqueId||'Generating...');}
+            var bal=document.getElementById('ksCoinBalance'); if(bal)bal.textContent=coins.toLocaleString('en-IN');
+            var val=document.getElementById('ksCoinValueText'); if(val)val.textContent='1 KS Coin = ₹'+value.toFixed(2)+' (Admin set)';
+            var id=document.getElementById('ksCustomerUniqueId'); if(id)id.textContent='Customer ID: '+(currentUserProfile.uniqueId||'Generating...');
+        }
+        listenKSCoinSettings();
 
         var allProducts = [];
         try {
@@ -1149,7 +1222,7 @@ footer,.ksindo-footer-inner{max-width:100%}
         }
 
         window.clearPincodeFilter = function() {
-            try { localStorage.removeItem('ksindo_delivery_location'); } catch(e){}
+            try { localStorage.removeItem('ksindo_delivery_location'); localStorage.removeItem('ksindo_user_pin'); } catch(e){}
             var lbl = document.getElementById('ksindoLocationLabel');
             if(lbl) lbl.textContent = 'All Available Areas (Showing All Items)';
             renderFilteredProducts();
@@ -2272,7 +2345,7 @@ footer,.ksindo-footer-inner{max-width:100%}
                     return;
                 }
 
-                setCustomerSession(user);
+                await setCustomerSession(user);
                 alert("🎉 Welcome back " + user.fullName + "! Login successful.");
                 window.closeAuthModal();
             } catch(err) {
@@ -2397,16 +2470,19 @@ footer,.ksindo-footer-inner{max-width:100%}
 
                     await db.collection("users").doc(activeResetPhone).update({ password: newPass });
                     var userSnap = await db.collection("users").doc(activeResetPhone).get();
-                    setCustomerSession(userSnap.data());
+                    await setCustomerSession(userSnap.data());
                     alert("✅ Password successfully change ho gaya! Aap login ho chuke hain.");
                 } else if (isOTPDirectLogin) {
                     var phone = document.getElementById('loginPhoneInput').value.trim();
                     var userSnap = await db.collection("users").doc(phone).get();
-                    setCustomerSession(userSnap.data());
+                    await setCustomerSession(userSnap.data());
                     alert("🎉 Phone verified! Login successful.");
                 } else {
-                    await db.collection("users").doc(pendingRegistrationData.phone).set(pendingRegistrationData);
-                    setCustomerSession(pendingRegistrationData);
+                    pendingRegistrationData.uniqueId = (await ensureKSUniqueUserId(pendingRegistrationData)).uniqueId;
+                    pendingRegistrationData.ksCoins = 0;
+                    pendingRegistrationData.walletBalance = 0;
+                    await db.collection("users").doc(pendingRegistrationData.phone).set(pendingRegistrationData, {merge:true});
+                    await setCustomerSession(pendingRegistrationData);
                     alert("🎉 Mubarak ho! Aapka account ban gaya aur verify ho chuka hai.");
                 }
                 window.closeAuthModal();
@@ -2418,7 +2494,8 @@ footer,.ksindo-footer-inner{max-width:100%}
             });
         };
 
-        function setCustomerSession(userData) {
+        async function setCustomerSession(userData) {
+            userData = await ensureKSUniqueUserId(userData);
             currentUserProfile = userData;
             localStorage.setItem('ksindo_user_profile', JSON.stringify(userData));
             localStorage.setItem('user_profile', JSON.stringify(userData));
@@ -2426,6 +2503,7 @@ footer,.ksindo-footer-inner{max-width:100%}
                 localStorage.setItem('ksindo_user_pin', userData.pincode);
             }
             updateUserUIHeader();
+            updateKSCoinUI();
             var retUrl = new URLSearchParams(window.location.search).get('returnTo');
             if (retUrl) {
                 window.location.href = retUrl;
@@ -2464,6 +2542,7 @@ footer,.ksindo-footer-inner{max-width:100%}
                 itemProfile.style.display = 'none';
                 itemLogout.style.display = 'none';
             }
+            updateKSCoinUI();
         }
 
         window.handleUserIconClick = function() {
